@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
-import AstroPWA from '@vite-pwa/astro'
+import { AstroPWAIntegration as AstroPWA } from '@vite-pwa/astro'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
@@ -14,7 +14,7 @@ export default defineConfig({
     AstroPWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['favicon.svg', 'icons/*.png', 'icons/*.svg', 'screenshots/*.png'],
+      includeAssets: ['favicon.svg', 'icons/icon-192.png', 'icons/icon-256.png', 'icons/icon-384.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/icon.svg', 'icons/maskable.svg', 'screenshots/desktop.png', 'screenshots/mobile.png'],
       manifest: {
         name: 'oriz Speech',
         short_name: 'Speech',
@@ -63,5 +63,6 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    css: { postcss: {} },
   },
 })
