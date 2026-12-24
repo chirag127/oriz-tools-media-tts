@@ -166,6 +166,36 @@ describe('settings', () => {
     })
   })
 
+  it('load returns defaults when accessing browser storage is blocked', () => {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() { throw new DOMException('Storage blocked', 'SecurityError') },
+    })
+    try {
+      expect(loadSettings()).toEqual(DEFAULT_SETTINGS)
+    } finally {
+      if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor)
+      else Reflect.deleteProperty(globalThis, 'localStorage')
+    }
+  })
+
+  it('save preserves the caller settings when accessing browser storage is blocked', () => {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() { throw new DOMException('Storage blocked', 'SecurityError') },
+    })
+    const settings = { ...DEFAULT_SETTINGS, rate: 1.5 }
+    try {
+      saveSettings(settings)
+      expect(settings).toEqual({ ...DEFAULT_SETTINGS, rate: 1.5 })
+    } finally {
+      if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor)
+      else Reflect.deleteProperty(globalThis, 'localStorage')
+    }
+  })
+
   it('saveSettings with no store is a no-op', () => {
     expect(() => saveSettings({ ...DEFAULT_SETTINGS, rate: 2 })).not.toThrow()
   })

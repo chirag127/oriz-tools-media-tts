@@ -19,13 +19,18 @@ import { Knob } from './Knob'
 type Status = 'idle' | 'speaking' | 'paused'
 
 const SAMPLE =
-  'Welcome to the oriz sound console. Paste any text, pick a voice, then dial in the rate and pitch. The words light up as they are spoken, and the waveform pulses in time. Everything runs in your browser — nothing is ever uploaded.'
+  'Welcome to the oriz sound console. Paste any text, pick a voice, then dial in the rate and pitch. The words light up as they are spoken, and the waveform pulses in time. Speech uses your browser. Optional AI rewriting sends your text to external AI providers.'
 
 export default function TtsStudio() {
   const supported =
     typeof window !== 'undefined' && 'speechSynthesis' in window
 
   const [text, setText] = useState('')
+  const textRevision = useRef(0)
+  const updateText = useCallback((next: string) => {
+    textRevision.current += 1
+    setText(next)
+  }, [])
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
   const [settings, setSettings] = useState<TtsSettings>(DEFAULT_SETTINGS)
   const [status, setStatus] = useState<Status>('idle')
@@ -135,11 +140,11 @@ export default function TtsStudio() {
     try {
       const { readAsText } = await import('@chirag127/oz-file')
       const content = await readAsText(file)
-      setText(content)
+      updateText(content)
     } catch {
       setError('Could not read that file. Use a .txt or plain-text file.')
     }
-  }, [])
+  }, [updateText])
 
   const [dragOver, setDragOver] = useState(false)
   const onDrop = useCallback(
@@ -154,6 +159,7 @@ export default function TtsStudio() {
 
   const aiRewrite = useCallback(async () => {
     if (!text.trim()) return
+    const revision = textRevision.current
     setAiState('thinking')
     setError('')
     try {
@@ -161,8 +167,13 @@ export default function TtsStudio() {
       const out = await complete(text, {
         system: `Rewrite the user's text to be more natural when read aloud by a text-to-speech voice, tuned for "${aiLevel}". Keep meaning. Expand abbreviations, spell out symbols, fix run-ons, add natural sentence breaks. Return ONLY the rewritten text, no preamble.`,
       })
+      if (textRevision.current !== revision) {
+        setError('Text changed while AI was rewriting. Your latest text was kept; the rewrite was not applied.')
+        setAiState('idle')
+        return
+      }
       if (out?.trim()) {
-        setText(out.trim())
+        updateText(out.trim())
         setAiState('idle')
       } else {
         setAiState('error')
@@ -170,7 +181,7 @@ export default function TtsStudio() {
     } catch {
       setAiState('error')
     }
-  }, [text, aiLevel])
+  }, [text, aiLevel, updateText])
 
   const stats = useMemo(() => {
     const words = wordCount(text)
@@ -234,7 +245,7 @@ export default function TtsStudio() {
         <textarea
           className="well__input"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => updateText(e.target.value)}
           placeholder="Type or paste text here — or drop a .txt file. Then press Speak."
           spellCheck
           aria-label="Text to speak"
@@ -243,7 +254,7 @@ export default function TtsStudio() {
           <button
             type="button"
             className="well__sample"
-            onClick={() => setText(SAMPLE)}
+            onClick={() => updateText(SAMPLE)}
           >
             Try a sample
           </button>
@@ -261,7 +272,7 @@ export default function TtsStudio() {
         )}
       </div>
 
-      {error && <div className="notice notice--err">{error}</div>}
+      {error && <div className="notice notice--err" role="status">{error}</div>}
 
       {/* transport */}
       <div className="transport" role="group" aria-label="Playback">
@@ -344,6 +355,11 @@ export default function TtsStudio() {
       </div>
 
       {/* file + AI row */}
+      <p id="ai-privacy" className="notice">
+        Optional AI rewrite sends the current text to external AI providers.
+        Do not include private or sensitive information. Browser speech works without AI;
+        voice processing depends on your browser and selected voice.
+      </p>
       <div className="tools">
         <label className="btn btn--ghost">
           ⬆ Load .txt
@@ -373,6 +389,7 @@ export default function TtsStudio() {
           <button
             type="button"
             className="btn btn--ai"
+            aria-describedby="ai-privacy"
             onClick={aiRewrite}
             disabled={aiState === 'thinking' || !text.trim()}
           >
@@ -381,7 +398,7 @@ export default function TtsStudio() {
         </div>
       </div>
       {aiState === 'error' && (
-        <p className="ai__err">
+        <p className="ai__err" role="status">
           AI is busy right now — core text-to-speech still works.
         </p>
       )}

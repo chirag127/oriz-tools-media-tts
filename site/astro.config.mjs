@@ -25,7 +25,7 @@ export default defineConfig({
         orientation: 'any',
         lang: 'en',
         dir: 'ltr',
-        description: 'Free, private text-to-speech in your browser — pick a voice, dial in rate & pitch, watch words light up.',
+        description: 'Free text-to-speech using browser voices. Optional AI rewriting sends text to external providers.',
         categories: ['tools'],
         background_color: '#0a0b1e',
         theme_color: '#24e0e0',

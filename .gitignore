@@ -1,6 +1,8 @@
 node_modules
 dist
 .astro
+.playwright-cli/
+.runtime/
 *.log
 .DS_Store
 .env

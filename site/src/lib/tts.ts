@@ -111,9 +111,9 @@ export function normalizeSettings(raw: unknown): TtsSettings {
 }
 
 export function loadSettings(store?: Storage): TtsSettings {
-  const s = store ?? (typeof localStorage !== 'undefined' ? localStorage : undefined)
-  if (!s) return { ...DEFAULT_SETTINGS }
   try {
+    const s = store ?? (typeof localStorage !== 'undefined' ? localStorage : undefined)
+    if (!s) return { ...DEFAULT_SETTINGS }
     const raw = s.getItem(SETTINGS_KEY)
     if (!raw) return { ...DEFAULT_SETTINGS }
     return normalizeSettings(JSON.parse(raw))
@@ -123,9 +123,9 @@ export function loadSettings(store?: Storage): TtsSettings {
 }
 
 export function saveSettings(settings: TtsSettings, store?: Storage): void {
-  const s = store ?? (typeof localStorage !== 'undefined' ? localStorage : undefined)
-  if (!s) return
   try {
+    const s = store ?? (typeof localStorage !== 'undefined' ? localStorage : undefined)
+    if (!s) return
     s.setItem(SETTINGS_KEY, JSON.stringify(normalizeSettings(settings)))
   } catch {
     // storage full / disabled — non-fatal
