@@ -14,24 +14,18 @@ importers:
       '@astrojs/sitemap':
         specifier: ^3.7.4
         version: 3.7.8
+      '@chirag127/oriz-design':
+        specifier: link:../../../../oriz-misc/subs/oriz-kit/packages/oriz-design
+        version: link:../../../../oriz-misc/subs/oriz-kit/packages/oriz-design
+      '@chirag127/oriz-shell':
+        specifier: link:../../../../oriz-misc/subs/oriz-kit/packages/oriz-shell
+        version: link:../../../../oriz-misc/subs/oriz-kit/packages/oriz-shell
       '@chirag127/oz-ai':
         specifier: ^0.3.2
         version: 0.3.3
-      '@chirag127/oz-chrome':
-        specifier: ^0.1.0
-        version: 0.1.0(astro@7.5.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@chirag127/oz-file':
         specifier: ^0.1.0
         version: 0.1.0
-      '@chirag127/oz-tokens-base':
-        specifier: ^0.1.0
-        version: 0.1.0
-      '@fontsource-variable/nunito':
-        specifier: ^5.2.5
-        version: 5.3.1
-      '@fontsource-variable/space-grotesk':
-        specifier: ^5.2.5
-        version: 5.3.1
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))

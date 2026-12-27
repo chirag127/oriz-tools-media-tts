@@ -1,4 +1,5 @@
 // @ts-check
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'astro/config'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
@@ -27,8 +28,8 @@ export default defineConfig({
         dir: 'ltr',
         description: 'Free text-to-speech using browser voices. Optional AI rewriting sends text to external providers.',
         categories: ['tools'],
-        background_color: '#0a0b1e',
-        theme_color: '#24e0e0',
+        background_color: '#f7f9fc',
+        theme_color: '#f7f9fc',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/icons/icon-256.png', sizes: '256x256', type: 'image/png', purpose: 'any' },
@@ -64,5 +65,19 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     css: { postcss: {} },
+    resolve: { dedupe: ['react', 'react-dom'] },
+    server: {
+      fs: {
+        allow: [
+          fileURLToPath(new URL('.', import.meta.url)),
+          fileURLToPath(new URL('.', import.meta.resolve('@chirag127/oriz-shell/package.json'))),
+          fileURLToPath(new URL('.', import.meta.resolve('@chirag127/oriz-design/package.json'))),
+        ],
+      },
+    },
+    // Linked shell controls must use the site's React during SSR as well as hydration.
+    ssr: {
+      noExternal: ['@chirag127/oriz-shell', 'lucide-react', 'radix-ui', /^@radix-ui\//, 'cmdk', '@base-ui/react'],
+    },
   },
 })
