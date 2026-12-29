@@ -1,5 +1,6 @@
 ---
-import PageFrame from '@chirag127/oriz-shell/PageFrame.astro'
+import PageFrame from '@chirag127/oriz-astro/PageFrame.astro'
+import { orizFooter } from '@chirag127/oriz-brand'
 import { pwaInfo } from 'virtual:pwa-info'
 import '../styles/global.css'
 import '../styles/console.css'
@@ -43,6 +44,7 @@ const jsonLd = {
     tools: [{ label: 'More Oriz tools', href: 'https://oriz.in/tools/' }],
   }}
   footer={{
+    ...orizFooter,
     name: 'Oriz Text to Speech',
     blurb: description,
     sourceHref: 'https://github.com/chirag127/oriz-tts',

@@ -1,5 +1,4 @@
 // @ts-check
-import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'astro/config'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
@@ -66,18 +65,9 @@ export default defineConfig({
     plugins: [tailwindcss()],
     css: { postcss: {} },
     resolve: { dedupe: ['react', 'react-dom'] },
-    server: {
-      fs: {
-        allow: [
-          fileURLToPath(new URL('.', import.meta.url)),
-          fileURLToPath(new URL('.', import.meta.resolve('@chirag127/oriz-shell/package.json'))),
-          fileURLToPath(new URL('.', import.meta.resolve('@chirag127/oriz-design/package.json'))),
-        ],
-      },
-    },
-    // Linked shell controls must use the site's React during SSR as well as hydration.
+    // Packed controls use the site's React during SSR as well as hydration.
     ssr: {
-      noExternal: ['@chirag127/oriz-shell', 'lucide-react', 'radix-ui', /^@radix-ui\//, 'cmdk', '@base-ui/react'],
+      noExternal: ['@chirag127/oriz-astro', '@chirag127/oriz-search', '@chirag127/oriz-ui', 'lucide-react', 'radix-ui', /^@radix-ui\//, 'cmdk', '@base-ui/react'],
     },
   },
 })

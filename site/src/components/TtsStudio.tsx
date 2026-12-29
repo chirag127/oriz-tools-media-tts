@@ -138,7 +138,7 @@ export default function TtsStudio() {
   const onFile = useCallback(async (file: File) => {
     setError('')
     try {
-      const { readAsText } = await import('@chirag127/oz-file')
+      const { readAsText } = await import('@chirag127/oriz-file')
       const content = await readAsText(file)
       updateText(content)
     } catch {
@@ -163,10 +163,13 @@ export default function TtsStudio() {
     setAiState('thinking')
     setError('')
     try {
-      const { complete } = await import('@chirag127/oz-ai')
-      const out = await complete(text, {
-        system: `Rewrite the user's text to be more natural when read aloud by a text-to-speech voice, tuned for "${aiLevel}". Keep meaning. Expand abbreviations, spell out symbols, fix run-ons, add natural sentence breaks. Return ONLY the rewritten text, no preamble.`,
-      })
+      const { createAiClient } = await import('@chirag127/oriz-ai')
+      const out = await createAiClient().chat({
+        messages: [
+          { role: 'system', content: `Rewrite the user's text to be more natural when read aloud by a text-to-speech voice, tuned for "${aiLevel}". Keep meaning. Expand abbreviations, spell out symbols, fix run-ons, add natural sentence breaks. Return ONLY the rewritten text, no preamble.` },
+          { role: 'user', content: text },
+        ],
+      }).text
       if (textRevision.current !== revision) {
         setError('Text changed while AI was rewriting. Your latest text was kept; the rewrite was not applied.')
         setAiState('idle')

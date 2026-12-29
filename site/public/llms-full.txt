@@ -34,7 +34,7 @@ Each sentence lights up as it's read, so you can follow along or proofread by ea
 Radio-console knobs for rate, pitch and volume. Settings are saved on your device.
 
 ### AI rewrite (optional)
-Reshape text for natural narration or a target reading level. Powered by `@chirag127/oz-ai` (g4f multi-provider failover, no key). The rewrite expands abbreviations, spells out symbols, fixes run-ons, and adds natural sentence breaks tuned for spoken delivery. If AI is busy, speech still works — the feature degrades gracefully and core TTS is never blocked.
+Reshape text for natural narration or a target reading level. Powered by `@chirag127/oriz-ai` (g4f multi-provider failover, no key). The rewrite expands abbreviations, spells out symbols, fixes run-ons, and adds natural sentence breaks tuned for spoken delivery. If AI is busy, speech still works — the feature degrades gracefully and core TTS is never blocked.
 
 ## How to use
 
@@ -67,8 +67,8 @@ Yes. It's an installable PWA; core TTS works offline (AI rewrite needs a connect
 
 - Astro (static output) + React 19 islands + Tailwind v4.
 - Native `window.speechSynthesis` Web Speech API for synthesis.
-- Optional AI rewrite via `@chirag127/oz-ai` (g4f multi-provider failover, no key).
-- Shared atomic `@chirag127/*` packages for mechanism (`oz-tokens-base`, `oz-chrome`, `oz-file`, `oz-ai`); bespoke "sound console" theme (deep indigo + neon cyan) for this site's identity.
+- Optional AI rewrite via `@chirag127/oriz-ai` (g4f multi-provider failover, no key).
+- Shared atomic `@chirag127/*` packages for mechanism (`oz-tokens-base`, `oz-chrome`, `oz-file`, `oriz-ai`); bespoke "sound console" theme (deep indigo + neon cyan) for this site's identity.
 - PWA-installable, works offline.
 - MIT licensed. Source: https://github.com/chirag127/oriz-tts
 

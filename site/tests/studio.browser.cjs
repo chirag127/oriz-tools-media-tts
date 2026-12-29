@@ -6,6 +6,8 @@ async page => {
   app.on('pageerror', error => errors.push(error.stack || error.message));
   let pending;
   let requested;
+  let messages;
+  let rewriteCalls = 0;
   let nextRequest = new Promise(resolve => { requested = resolve; });
   let providerCalls = 0;
   await context.route('**/*', async route => {
@@ -19,10 +21,12 @@ async page => {
     if (url.pathname === '/@id/astro/runtime/client/dev-toolbar/entrypoint.js') {
       return route.fulfill({ contentType: 'application/javascript', body: '' });
     }
-    if (/oz-ai/.test(url.pathname)) {
-      return route.fulfill({ contentType: 'application/javascript', body: 'export async function complete(text) { const response = await fetch("/__fixture_rewrite", { method: "POST", body: text }); return response.text(); }' });
+    if (/oriz-ai/.test(url.pathname)) {
+      return route.fulfill({ contentType: 'application/javascript', body: 'export function createAiClient() { return { chat({ messages }) { return { text: fetch("/__fixture_rewrite", { method: "POST", body: JSON.stringify(messages) }).then(response => { if (!response.ok) throw new Error("Fixture provider unavailable"); return response.text(); }) }; } }; }' });
     }
     if (url.pathname === '/__fixture_rewrite') {
+      rewriteCalls++;
+      messages = route.request().postDataJSON();
       pending = route;
       requested();
       return;
@@ -35,8 +39,8 @@ async page => {
     await app.getByRole('button', { name: 'AI rewrite' }).click();
     await Promise.race([nextRequest, new Promise((_, reject) => setTimeout(() => reject(new Error('Rewrite fixture not requested')), 5000))]);
   };
-  const resolve = async () => {
-    await pending.fulfill({ contentType: 'text/plain', body: 'Rewritten A.' });
+  const resolve = async (body = 'Rewritten A.', status = 200) => {
+    await pending.fulfill({ contentType: 'text/plain', status, body });
     await app.getByRole('button', { name: 'AI rewrite' }).waitFor();
   };
   try {
@@ -44,6 +48,7 @@ async page => {
     const input = app.getByRole('textbox', { name: 'Text to speak' });
     await input.waitFor();
     const rewrite = app.getByRole('button', { name: 'AI rewrite' });
+    if (rewriteCalls !== 0) throw new Error('Rewrite ran without a user action');
     const disclosure = app.locator('#ai-privacy');
     if (!await disclosure.isVisible() || !/sends the current text to external AI providers/.test(await disclosure.innerText())) throw new Error('AI upload disclosure missing');
     if (await rewrite.getAttribute('aria-describedby') !== 'ai-privacy') throw new Error('AI disclosure not associated with action');
@@ -63,9 +68,26 @@ async page => {
     await resolve();
     if (await input.inputValue() !== 'Original A.') throw new Error('Edit-and-revert revision was overwritten');
 
+    await app.getByRole('combobox', { name: 'Rewrite target' }).selectOption('short and punchy');
     await start('Original A.');
+    const expectedMessages = [
+      { role: 'system', content: 'Rewrite the user\'s text to be more natural when read aloud by a text-to-speech voice, tuned for "short and punchy". Keep meaning. Expand abbreviations, spell out symbols, fix run-ons, add natural sentence breaks. Return ONLY the rewritten text, no preamble.' },
+      { role: 'user', content: 'Original A.' },
+    ];
+    if (JSON.stringify(messages) !== JSON.stringify(expectedMessages)) throw new Error('Rewrite lost the target, system instruction, or input text');
     await resolve();
     if (await input.inputValue() !== 'Rewritten A.') throw new Error('Unchanged input did not accept rewrite');
+
+    await start('Keep this text.');
+    await resolve('Unavailable', 503);
+    await app.getByText('AI is busy right now — core text-to-speech still works.', { exact: true }).waitFor();
+    if (await input.inputValue() !== 'Keep this text.') throw new Error('Failed rewrite changed input');
+    if (!await rewrite.isEnabled()) throw new Error('Failed rewrite blocked retry');
+
+    await start('Keep empty reply out.');
+    await resolve('   ');
+    await app.getByText('AI is busy right now — core text-to-speech still works.', { exact: true }).waitFor();
+    if (await input.inputValue() !== 'Keep empty reply out.') throw new Error('Empty rewrite changed input');
 
     await start('Original A.');
     await app.locator('input[type=file]').setInputFiles({ name: 'synthetic.txt', mimeType: 'text/plain', buffer: Buffer.from('Imported B.') });
@@ -82,7 +104,7 @@ async page => {
     if (await input.inputValue() !== 'Storage blocked, editing still works.') throw new Error('Blocked storage lost input');
     if (errors.length) throw new Error('Page errors: ' + errors.join('; '));
     if (providerCalls) throw new Error('Unexpected external requests: ' + providerCalls);
-    return { staleEdit: 'PASS', editAndRevert: 'PASS', unchangedInput: 'PASS', fileImport: 'PASS', blockedStorageMountAndSave: 'PASS', aiDisclosure: 'PASS', mobileRewriteAction: 'PASS', providerCalls };
+    return { staleEdit: 'PASS', editAndRevert: 'PASS', unchangedInput: 'PASS', nativeMessages: 'PASS', lazyRewrite: 'PASS', failedRewrite: 'PASS', emptyRewrite: 'PASS', fileImport: 'PASS', blockedStorageMountAndSave: 'PASS', aiDisclosure: 'PASS', mobileRewriteAction: 'PASS', providerCalls };
   } finally {
     await context.close();
   }

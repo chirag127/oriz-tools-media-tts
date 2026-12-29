@@ -23,15 +23,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: site/package.json
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: pnpm
+          cache-dependency-path: site/pnpm-lock.yaml
 
-      - name: "Resolve file deps to npm registry"
-        run: |
-          sed -i 's|"file:\.\./design-system/packages/oz-ai"|"^0.3.1"|g; s|"file:\.\./design-system/packages/oz-chrome"|"^0.1.0"|g; s|"file:\.\./design-system/packages/oz-file"|"^0.1.0"|g; s|"file:\.\./design-system/packages/oz-tokens-base"|"^0.1.0"|g' package.json
-          rm -f package-lock.json
+      - run: pnpm install --frozen-lockfile --ignore-scripts
 
-      - run: npm install --legacy-peer-deps
-
-      - run: npm run test
+      - run: pnpm run test
