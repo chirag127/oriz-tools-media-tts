@@ -1,6 +1,6 @@
 # oriz-tts
 
-> Free, 100% client-side text-to-speech in the browser. Paste text, pick any system voice, dial in rate/pitch/volume, and hear it read aloud with each sentence highlighting as it is spoken. No upload, no signup, no key — runs on the native Web Speech API using the voices already on your device.
+> Free text-to-speech using the browser's Web Speech API. Paste text, choose an available voice, and adjust rate, pitch, and volume. Voice processing depends on the browser and selected voice. Optional AI rewriting may send text to external providers or use an available on-device service; keep private or sensitive information out.
 
 Live app: https://tts.oriz.in
 
@@ -12,12 +12,12 @@ Live app: https://tts.oriz.in
 
 ## Features
 
-- [System voices](https://tts.oriz.in): every voice installed on your device — dozens of languages and accents, zero downloads.
+- [Browser voices](https://tts.oriz.in): choose among voices available in your browser; availability varies by device and browser.
 - [Highlight as spoken](https://tts.oriz.in): each sentence lights up as it is read, for follow-along reading or proofreading by ear.
-- [Rate / pitch / volume](https://tts.oriz.in): radio-console knobs, persisted to localStorage.
+- [Rate / pitch / volume](https://tts.oriz.in): radio-console knobs, saved to localStorage when available.
 - [File load](https://tts.oriz.in): drag-drop or open a .txt / .md file.
-- [AI rewrite (optional)](https://tts.oriz.in): reshape text for natural narration or a target reading level via @chirag127/oriz-ai (g4f multi-provider, no key); degrades gracefully — core TTS always works.
-- [PWA](https://tts.oriz.in): installable, works offline.
+- [AI rewrite (optional)](https://tts.oriz.in): may send the current text to external AI providers or use an available on-device service to reshape it for narration or a target reading level. Speech works without AI.
+- [PWA](https://tts.oriz.in): installable; offline speech depends on browser, voice, and cached assets.
 
 ## Full text
 

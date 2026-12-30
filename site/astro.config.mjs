@@ -4,6 +4,7 @@ import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
 import { AstroPWAIntegration as AstroPWA } from '@vite-pwa/astro'
 import tailwindcss from '@tailwindcss/vite'
+import retireAiCacheIntegration from './src/lib/retire-ai-cache-integration.mjs'
 
 export default defineConfig({
   site: 'https://tts.oriz.in',
@@ -25,7 +26,7 @@ export default defineConfig({
         orientation: 'any',
         lang: 'en',
         dir: 'ltr',
-        description: 'Free text-to-speech using browser voices. Optional AI rewriting sends text to external providers.',
+        description: 'Free text-to-speech using browser voices. Optional AI rewriting may send text to external providers.',
         categories: ['tools'],
         background_color: '#f7f9fc',
         theme_color: '#f7f9fc',
@@ -42,24 +43,14 @@ export default defineConfig({
           { src: '/screenshots/mobile.png', sizes: '412x915', type: 'image/png', form_factor: 'narrow', label: 'oriz Speech on mobile' },
         ],
       },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2}'],
+      generateSW: {
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2}', 'third-party-notices.txt'],
         navigateFallback: '/',
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) => /(?:pollinations\.ai|g4f|api\.)/.test(url.hostname) || /pollinations|g4f/.test(url.pathname),
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'oz-ai-calls',
-              networkTimeoutSeconds: 10,
-              expiration: { maxEntries: 32, maxAgeSeconds: 60 * 60 * 24 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-        ],
+        navigateFallbackDenylist: [/^\/third-party-notices\.txt(?:\?.*)?$/],
       },
       devOptions: { enabled: false },
     }),
+    retireAiCacheIntegration(),
   ],
   vite: {
     plugins: [tailwindcss()],

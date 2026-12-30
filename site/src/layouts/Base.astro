@@ -11,7 +11,7 @@ interface Props {
 }
 const {
   title = 'oriz-tts \u2014 free online text to speech, no signup',
-  description = 'Free text-to-speech using browser voices, with rate and pitch controls. No signup. Optional AI rewriting sends text to external providers.',
+  description = 'Free text-to-speech using browser voices, with rate and pitch controls. No signup. Optional AI rewriting may send text to external providers.',
 } = Astro.props
 
 const canonical = 'https://tts.oriz.in'
@@ -49,7 +49,10 @@ const jsonLd = {
     blurb: description,
     sourceHref: 'https://github.com/chirag127/oriz-tts',
     legalBase: 'https://oriz.in',
-    links: [{ label: 'More Oriz tools', href: 'https://oriz.in/tools/' }],
+    links: [
+      { label: 'More Oriz tools', href: 'https://oriz.in/tools/' },
+      { label: 'Third-party notices', href: '/third-party-notices.txt' },
+    ],
   }}
 >
   <Fragment slot="head">

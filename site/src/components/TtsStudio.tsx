@@ -19,7 +19,7 @@ import { Knob } from './Knob'
 type Status = 'idle' | 'speaking' | 'paused'
 
 const SAMPLE =
-  'Welcome to the oriz sound console. Paste any text, pick a voice, then dial in the rate and pitch. The words light up as they are spoken, and the waveform pulses in time. Speech uses your browser. Optional AI rewriting sends your text to external AI providers.'
+  'Welcome to the oriz sound console. Paste any text, pick a voice, then dial in the rate and pitch. The words light up as they are spoken, and the waveform pulses in time. Speech uses your browser. Optional AI rewriting may send your text to external AI providers.'
 
 export default function TtsStudio() {
   const supported =
@@ -359,8 +359,9 @@ export default function TtsStudio() {
 
       {/* file + AI row */}
       <p id="ai-privacy" className="notice">
-        Optional AI rewrite sends the current text to external AI providers.
-        Do not include private or sensitive information. Browser speech works without AI;
+        Optional AI rewrite may send the current text to external AI providers, which may store or read it;
+        an available on-device AI service may also be used. Do not include private or sensitive information.
+        The app's offline cache stores page assets, not AI responses. Browser speech works without AI;
         voice processing depends on your browser and selected voice.
       </p>
       <div className="tools">

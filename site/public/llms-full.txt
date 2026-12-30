@@ -2,21 +2,21 @@
 
 Free online text-to-speech in your browser. Live at https://tts.oriz.in
 
-100% client-side, no upload, no signup, no key. Runs entirely on the native `window.speechSynthesis` Web Speech API using the voices already installed on your device. No text ever leaves the browser.
+Speech uses the native `window.speechSynthesis` Web Speech API. Voice processing depends on the browser and selected voice. Optional AI rewriting may send text to external providers or use an available on-device service; keep private or sensitive information out. No signup is required.
 
 ## Hero
 
 Give your text a voice.
 
-Free text to speech, right in your browser. Paste anything, pick a voice, press Speak — words light up as they're read aloud and the waveform pulses in time. Nothing uploaded, no signup.
+Free text to speech in your browser. Paste text, pick a voice, and press Speak. Optional AI rewriting may send text to external providers; speech works without it.
 
-Badges: 100% client-side · No upload · No signup · System voices · AI rewrite.
+Badges: Browser speech · Optional AI · No signup · Browser voices · AI rewrite.
 
 ## The studio
 
 - Text area: type or paste text, or drop a `.txt` / `.md` file to load it.
-- Voice picker: choose from every voice installed on your device (system voices — dozens of languages and accents, no downloads).
-- Knobs (radio-console dials): rate, pitch, volume. Settings persist to `localStorage` on your device.
+- Voice picker: choose among voices available in your browser; availability and processing depend on the browser and selected voice.
+- Knobs (radio-console dials): rate, pitch, volume. Settings are saved to `localStorage` when available.
 - Transport: Speak, Pause, Resume, Stop.
 - Highlight-as-spoken: each sentence lights up as it is read, so you can follow along or proofread by ear.
 - Waveform: animated neon waveform synced to playback; respects `prefers-reduced-motion`.
@@ -24,17 +24,17 @@ Badges: 100% client-side · No upload · No signup · System voices · AI rewrit
 
 ## Features
 
-### Every system voice
-Uses the voices installed on your device — dozens of languages and accents, no downloads.
+### Browser voices
+Choose from voices available in your browser. Availability and processing depend on your browser and selected voice.
 
 ### Highlight as spoken
 Each sentence lights up as it's read, so you can follow along or proofread by ear.
 
 ### Dial it in
-Radio-console knobs for rate, pitch and volume. Settings are saved on your device.
+Radio-console knobs for rate, pitch and volume. Settings are saved on your device when storage is available.
 
 ### AI rewrite (optional)
-Reshape text for natural narration or a target reading level. Powered by `@chirag127/oriz-ai` (g4f multi-provider failover, no key). The rewrite expands abbreviations, spells out symbols, fixes run-ons, and adds natural sentence breaks tuned for spoken delivery. If AI is busy, speech still works — the feature degrades gracefully and core TTS is never blocked.
+Reshape text for natural narration or a target reading level using `@chirag127/oriz-ai`. The current text may be sent to external AI providers, which may store or read it; an available on-device service may also be used. Do not include private or sensitive information. If AI is busy, speech still works.
 
 ## How to use
 
@@ -52,24 +52,24 @@ Reshape text for natural narration or a target reading level. Powered by `@chira
 Yes. Free, no signup, no account, no key.
 
 ### Does my text get uploaded?
-No. TTS runs 100% in your browser on the native Web Speech API. No text leaves the device. The optional AI rewrite is the only feature that sends text to an AI provider, and it is off unless you press it.
+Optional AI rewrite may send the current text to external AI providers when you press it, or use an available on-device service. The app's offline cache stores page assets, not AI responses. Voice processing for browser speech depends on your browser and selected voice, so do not assume it is always local.
 
 ### Which voices are available?
-Whatever voices are installed on your operating system / browser. The list varies by device.
+Voices available in your browser. The list varies by device and browser.
 
 ### Can I export an MP3?
-No — intentionally omitted. The browser SpeechSynthesis API exposes no audio stream, so reliable client-side audio capture isn't possible without a server. The tool stays 100% local instead.
+No — intentionally omitted. The browser SpeechSynthesis API does not expose an audio stream for export.
 
 ### Does it work offline?
-Yes. It's an installable PWA; core TTS works offline (AI rewrite needs a connection).
+The app is installable. Offline speech depends on the browser, selected voice, and cached assets. AI rewriting may require a connection to external providers; an available on-device service may also be used.
 
 ## Tech
 
 - Astro (static output) + React 19 islands + Tailwind v4.
 - Native `window.speechSynthesis` Web Speech API for synthesis.
-- Optional AI rewrite via `@chirag127/oriz-ai` (g4f multi-provider failover, no key).
-- Shared atomic `@chirag127/*` packages for mechanism (`oz-tokens-base`, `oz-chrome`, `oz-file`, `oriz-ai`); bespoke "sound console" theme (deep indigo + neon cyan) for this site's identity.
-- PWA-installable, works offline.
+- Optional AI rewrite via `@chirag127/oriz-ai` with provider failover.
+- Shared `@chirag127/*` packages provide the shell, theme, file handling, and AI client.
+- PWA-installable; offline speech depends on the browser, selected voice, and cached assets.
 - MIT licensed. Source: https://github.com/chirag127/oriz-tts
 
 ## Links

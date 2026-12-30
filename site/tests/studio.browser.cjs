@@ -50,7 +50,7 @@ async page => {
     const rewrite = app.getByRole('button', { name: 'AI rewrite' });
     if (rewriteCalls !== 0) throw new Error('Rewrite ran without a user action');
     const disclosure = app.locator('#ai-privacy');
-    if (!await disclosure.isVisible() || !/sends the current text to external AI providers/.test(await disclosure.innerText())) throw new Error('AI upload disclosure missing');
+    if (!await disclosure.isVisible() || !/may send the current text to external AI providers/.test(await disclosure.innerText()) || !/on-device AI service/.test(await disclosure.innerText())) throw new Error('AI processing disclosure missing');
     if (await rewrite.getAttribute('aria-describedby') !== 'ai-privacy') throw new Error('AI disclosure not associated with action');
     if (await app.getByText('Nothing uploaded', { exact: false }).count() || await app.getByText('No upload', { exact: true }).count()) throw new Error('Misleading no-upload claim remains');
     await app.setViewportSize({ width: 375, height: 812 });
